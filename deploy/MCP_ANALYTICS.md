@@ -30,7 +30,7 @@ CREATE ROLE varthaai_ro LOGIN PASSWORD 'choose-a-strong-password';
 GRANT CONNECT ON DATABASE varthaai_db TO varthaai_ro;
 GRANT USAGE ON SCHEMA public TO varthaai_ro;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO varthaai_ro;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO varthaai_ro;
+ALTER DEFAULT PRIVILEGES FOR ROLE varthaai IN SCHEMA public GRANT SELECT ON TABLES TO varthaai_ro;
 ```
 Then set in `.env`:
 ```

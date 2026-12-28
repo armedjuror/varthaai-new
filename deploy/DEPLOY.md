@@ -10,6 +10,7 @@ Path: `/home/ubuntu/varthaai-new` · Venv: `/home/ubuntu/varthaai-new/venv`
 
 ## 0. Prerequisites (once per box)
 - PostgreSQL 16 running locally, plus a `varthaai_db` DB and `varthaai` user.
+  Moving an existing database here from Neon: `deploy/DB_MIGRATION.md`.
 - nginx installed with the usual `sites-available` / `sites-enabled` layout.
 - DNS: `varthaai.com` and `www.varthaai.com` A-records → this EC2's public IP.
 - Security Group: inbound 80 (and 443 later) open; 8007 stays private (localhost only).
