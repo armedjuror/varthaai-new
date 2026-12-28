@@ -15,17 +15,17 @@ Upgrade the project to Launch (pay per use, no monthly minimum), or wait for the
 next billing period.
 
 ## 2. PostgreSQL on this server
-The local version must be the same as Neon's or newer. Neon's version is shown in
-its console under the project's settings.
+The local version must be the same as Neon's or newer. Neon runs
+PostgreSQL 18 (checked December 2026).
 ```bash
 pg_lsclusters                 # already installed? which version and port?
 ```
 If it is missing or older, install the matching version from the PostgreSQL
-project's own repository (replace 17 with Neon's version):
+project's own repository (replace 18 if Neon has moved on):
 ```bash
 sudo apt install -y postgresql-common
 sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
-sudo apt install -y postgresql-17
+sudo apt install -y postgresql-18
 pg_lsclusters
 ```
 If the server already runs an older PostgreSQL for another app, the new version

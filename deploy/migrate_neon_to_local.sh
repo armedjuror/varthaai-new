@@ -81,6 +81,11 @@ or wait for the monthly reset, then run this again. Nothing was changed."
     "Local PostgreSQL is not reachable (see deploy/DB_MIGRATION.md, step 2)."
 
   SRC_MAJOR=$((src_num / 10000)); DST_MAJOR=$((dst_num / 10000))
+  # With several PostgreSQL versions installed, the plain commands can resolve to
+  # an older one, so use the local server's own version.
+  if [ -x "/usr/lib/postgresql/$DST_MAJOR/bin/pg_dump" ]; then
+    PATH="/usr/lib/postgresql/$DST_MAJOR/bin:$PATH"
+  fi
   dump_major="$(pg_dump --version | sed -E 's/.* ([0-9]+).*/\1/;q')"
   echo "Neon: PostgreSQL $SRC_MAJOR | local: PostgreSQL $DST_MAJOR | pg_dump: $dump_major"
   [ "$DST_MAJOR" -ge "$SRC_MAJOR" ] || die \
