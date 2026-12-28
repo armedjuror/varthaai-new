@@ -6,7 +6,7 @@
 #   ./deploy/migrate_neon_to_local.sh run       # dump, restore, verify, switch .env
 #   ./deploy/migrate_neon_to_local.sh rollback  # point .env back at Neon
 #
-# Run as the app user (ubuntu), with sudo available. Neon is only ever read.
+# Run as root, or as the app user (ubuntu) if it has sudo. Neon is only ever read.
 # The app is stopped during `run` so no order can land in Neon after the dump.
 # .env is changed only after every table's row count matches; if anything fails
 # before that, .env is left alone and the services are started again.
@@ -53,7 +53,6 @@ stop_services()  { local s; for s in $(installed_services); do sudo systemctl st
 start_services() { local s; for s in $(installed_services); do sudo systemctl start "$s"; done; }
 
 preflight() {
-  [ "$(id -u)" -ne 0 ] || [ -n "${ALLOW_ROOT:-}" ] || die "Run as the app user (ubuntu), not root."
   [ -f "$ENV_FILE" ] || die "No .env at $ENV_FILE"
   [ -x "$PY" ] || die "No virtualenv Python at $PY"
   local c

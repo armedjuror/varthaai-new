@@ -17,23 +17,16 @@ next billing period.
 ## 2. PostgreSQL on this server
 The local version must be the same as Neon's or newer. Neon runs
 PostgreSQL 18 (checked December 2026).
+The server is on Ubuntu 26.04, whose own packages include 18:
 ```bash
-pg_lsclusters                 # already installed? which version and port?
+sudo apt update && sudo apt install -y postgresql
+pg_lsclusters                 # expect: 18  main  5432  online
 ```
-If it is missing or older, install the matching version from the PostgreSQL
-project's own repository (replace 18 if Neon has moved on):
-```bash
-sudo apt install -y postgresql-common
-sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
-sudo apt install -y postgresql-18
-pg_lsclusters
-```
-If the server already runs an older PostgreSQL for another app, the new version
-is installed beside it on another port, usually 5433. Put `LOCAL_PORT=5433` in
-front of the commands below.
+If it ends up on another port, put `LOCAL_PORT=<port>` in front of the commands
+below.
 
 PostgreSQL listens only on localhost by default. Keep it that way, and do not
-open 5432 in the EC2 security group.
+open 5432 in the server's firewall.
 
 ## 3. Check, then move
 ```bash
@@ -62,10 +55,10 @@ couple of weeks.
 Neon kept restore history. This server does not, so set this up the same day:
 ```bash
 ./deploy/backup_db.sh         # try it once
-crontab -e
+crontab -e                    # as the same user
 ```
 ```
-30 3 * * * /home/ubuntu/varthaai-new/deploy/backup_db.sh >> /home/ubuntu/varthaai-db-backups/backup.log 2>&1
+30 3 * * * /home/ubuntu/varthaai-new/deploy/backup_db.sh >> $HOME/varthaai-db-backups/backup.log 2>&1
 ```
 It keeps 14 days in `~/varthaai-db-backups`. Those are lost if the server is lost,
 so also set `BACKUP_S3_URI=s3://bucket/path` at the top of the crontab (needs the
