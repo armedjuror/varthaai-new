@@ -30,10 +30,11 @@ pg_dump --format=custom --no-owner --no-privileges --file="$file.partial"
 pg_restore --list "$file.partial" >/dev/null   # refuse to keep an unreadable archive
 mv "$file.partial" "$file"
 
+# Rotate before the S3 copy, so an S3 problem can't let files pile up here.
+# Old ones go only once today's backup is safely written.
+find "$BACKUP_DIR" -maxdepth 1 -name 'varthaai-*.dump' -mtime "+$((KEEP_DAYS - 1))" -delete
+echo "$(date -Is) backup ok: $file ($(du -h "$file" | cut -f1))"
+
 if [ -n "${BACKUP_S3_BUCKET:-}" ]; then
   "${BACKUP_S3_PY:-$PY}" "$(dirname "${BASH_SOURCE[0]}")/backup_s3.py" upload "$file"
 fi
-
-# Old ones go only after today's backup succeeded.
-find "$BACKUP_DIR" -maxdepth 1 -name 'varthaai-*.dump' -mtime "+$((KEEP_DAYS - 1))" -delete
-echo "$(date -Is) backup ok: $file ($(du -h "$file" | cut -f1))"
