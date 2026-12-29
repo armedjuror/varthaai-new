@@ -60,9 +60,25 @@ crontab -e                    # as the same user
 ```
 30 3 * * * /home/ubuntu/varthaai-new/deploy/backup_db.sh >> $HOME/varthaai-db-backups/backup.log 2>&1
 ```
-It keeps 14 days in `~/varthaai-db-backups`. Those are lost if the server is lost,
-so also set `BACKUP_S3_URI=s3://bucket/path` at the top of the crontab (needs the
-AWS CLI and permission to write to that bucket).
+It keeps 10 days in `~/varthaai-db-backups`.
+
+Those are lost if the server is lost, so also copy them to S3, into a bucket used
+only for this (the dumps hold customer data). Keep these settings in
+`/root/varthaai-backup.env`, readable by root only:
+```
+export BACKUP_S3_BUCKET=<bucket>
+export BACKUP_S3_ENV_FILE=<.env that has the AWS keys>
+export BACKUP_S3_PY=<python that has boto3 and python-dotenv>
+```
+Create the bucket once, then load the settings in the cron line:
+```bash
+. /root/varthaai-backup.env && $BACKUP_S3_PY deploy/backup_s3.py setup
+```
+```
+30 3 * * * . /root/varthaai-backup.env && /home/ubuntu/varthaai-new/deploy/backup_db.sh >> $HOME/varthaai-db-backups/backup.log 2>&1
+```
+S3 also keeps 10 days (`KEEP_DAYS` changes both). To get the newest one back:
+`$BACKUP_S3_PY deploy/backup_s3.py fetch-latest latest.dump`
 
 Restore a backup into a fresh database and look at it:
 ```bash
